@@ -106,6 +106,7 @@ const REMEMBER_USER_KEY = 'ezrefill_admin_username';
 const ACTIVE_TAB_KEY = 'ezrefill_admin_active_tab';
 const STATUS_FILTER_KEY = 'ezrefill_admin_status_filter';
 const HISTORY_SORT_KEY = 'ezrefill_admin_history_sort';
+const HISTORY_FILTER_KEY = 'ezrefill_admin_history_filter';
 
 function t(en: string): string {
   return getLanguage() === 'zh-Hans' ? translate(en) : en;
@@ -119,19 +120,28 @@ const loginForm = document.getElementById('login-form') as HTMLFormElement;
 const loginUsername = document.getElementById('login-username') as HTMLInputElement;
 const loginPassword = document.getElementById('login-password') as HTMLInputElement;
 const loginRemember = document.getElementById('login-remember') as HTMLInputElement | null;
+const loginSubmitBtn = document.getElementById('login-submit') as HTMLButtonElement | null;
 const toggleLoginPasswordBtn = document.getElementById('toggle-login-password') as HTMLButtonElement | null;
 const loginError = document.getElementById('login-error')!;
 
 // Dashboard Overview, Tabs & Feedback
 const userDisplay = document.getElementById('user-display')!;
-const refreshPills = [...document.querySelectorAll<HTMLElement>('[data-refresh-pill]')];
+const refreshBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-refresh-btn]')];
 const dashboardToast = document.getElementById('dashboard-toast')!;
+const dashboardToastMsg = document.getElementById('dashboard-toast-msg');
+const dashboardToastClose = document.getElementById('dashboard-toast-close') as HTMLButtonElement | null;
+const adminSrStatus = document.getElementById('admin-sr-status');
 const dashboardError = document.getElementById('dashboard-error')!;
+const activationsSkeleton = document.getElementById('activations-skeleton');
+const activationsFilterBar = document.getElementById('activations-filter-bar');
+const activationsFilterSummary = document.getElementById('activations-filter-summary');
+const activationsResetFiltersBtn = document.getElementById('activations-reset-filters-btn') as HTMLButtonElement | null;
 const activationsTable = document.getElementById('activations-table') as HTMLTableElement;
 const activationsList = document.getElementById('activations-list')!;
 const emptyState = document.getElementById('empty-state')!;
 const emptyStateTitle = document.getElementById('empty-state-title')!;
 const emptyStateSub = document.getElementById('empty-state-sub')!;
+const emptyStateActionBtn = document.getElementById('empty-state-action-btn') as HTMLButtonElement | null;
 
 const statTotal = document.getElementById('stat-total')!;
 const statStandby = document.getElementById('stat-standby')!;
@@ -147,6 +157,7 @@ const panelActivations = document.getElementById('panel-activations')!;
 const panelQuicklink = document.getElementById('panel-quicklink')!;
 const panelHistory = document.getElementById('panel-history')!;
 const panelStatus = document.getElementById('panel-status')!;
+const activationsCountBadge = document.getElementById('activations-count-badge');
 const historyCountBadge = document.getElementById('history-count-badge')!;
 const statusTabDot = document.getElementById('status-tab-dot');
 const workspaceTabs = [tabQuicklink, tabActivations, tabHistory, tabStatus];
@@ -172,12 +183,21 @@ const statusEnvList = document.getElementById('status-env-list');
 // Generated History Elements
 const historySearchInput = document.getElementById('history-search') as HTMLInputElement;
 const historySortSelect = document.getElementById('history-sort') as HTMLSelectElement;
+const historyFilterChips = [...document.querySelectorAll<HTMLButtonElement>('[data-history-filter]')];
+const historyChipAll = document.getElementById('history-chip-all');
+const historyChipPending = document.getElementById('history-chip-pending');
+const historyChipActivated = document.getElementById('history-chip-activated');
+const historyFilterBar = document.getElementById('history-filter-bar');
+const historyFilterSummary = document.getElementById('history-filter-summary');
+const historyResetFiltersBtn = document.getElementById('history-reset-filters-btn') as HTMLButtonElement | null;
 const clearHistoryBtn = document.getElementById('clear-history-btn') as HTMLButtonElement;
+const historySkeleton = document.getElementById('history-skeleton');
 const historyTable = document.getElementById('history-table') as HTMLTableElement;
 const historyList = document.getElementById('history-list')!;
 const historyEmptyState = document.getElementById('history-empty-state')!;
 const historyEmptyTitle = document.getElementById('history-empty-title')!;
 const historyEmptySub = document.getElementById('history-empty-sub')!;
+const historyEmptyActionBtn = document.getElementById('history-empty-action-btn') as HTMLButtonElement | null;
 
 const activationSearchInput = document.getElementById('activation-search') as HTMLInputElement;
 
@@ -191,6 +211,7 @@ const qlActionRow = document.getElementById('ql-action-row');
 const qlFileInput = document.getElementById('ql-file-input') as HTMLInputElement | null;
 const qlCutoutBtn = document.getElementById('ql-cutout-btn') as HTMLButtonElement | null;
 const qlForm = document.getElementById('ql-form') as HTMLFormElement | null;
+const qlPasteBtn = document.getElementById('ql-paste-btn') as HTMLButtonElement | null;
 const qlSmdpInput = document.getElementById('ql-smdp') as HTMLInputElement | null;
 const qlCodeInput = document.getElementById('ql-code') as HTMLInputElement | null;
 const qlConfirmInput = document.getElementById('ql-confirm') as HTMLInputElement | null;
@@ -252,6 +273,7 @@ const newPwInput = document.getElementById('new-password') as HTMLInputElement;
 const confirmPwInput = document.getElementById('confirm-password') as HTMLInputElement;
 const changePwError = document.getElementById('change-pw-error')!;
 const skipPwBtn = document.getElementById('skip-pw-btn') as HTMLButtonElement;
+const changePwSubmitBtn = document.getElementById('change-pw-submit-btn') as HTMLButtonElement | null;
 
 const resetPwDialog = document.getElementById('reset-password-dialog') as HTMLDialogElement;
 const resetPwForm = document.getElementById('reset-password-form') as HTMLFormElement;
@@ -260,9 +282,13 @@ const resetNewPwInput = document.getElementById('reset-new-password') as HTMLInp
 const resetConfirmPwInput = document.getElementById('reset-confirm-password') as HTMLInputElement;
 const resetPwError = document.getElementById('reset-pw-error')!;
 const resetPwSuccess = document.getElementById('reset-pw-success')!;
+const resetPwSubmitBtn = document.getElementById('reset-pw-submit-btn') as HTMLButtonElement | null;
 
 const deleteDialog = document.getElementById('delete-dialog') as HTMLDialogElement;
+const deleteTitle = document.getElementById('delete-title');
+const deleteCopy = document.getElementById('delete-copy');
 const deleteError = document.getElementById('delete-error')!;
+const deleteConfirmBtn = document.getElementById('delete-confirm-btn') as HTMLButtonElement | null;
 
 const clearHistoryDialog = document.getElementById('clear-history-dialog') as HTMLDialogElement;
 const clearHistoryError = document.getElementById('clear-history-error')!;
@@ -272,6 +298,7 @@ const confirmClearHistoryBtn = document.getElementById('confirm-clear-history') 
 let activations: ActivationRecord[] = [];
 let historyEntries: HistoryRecord[] = [];
 let historySortOrder: 'desc' | 'asc' = 'desc';
+let historyStatusFilter: 'all' | 'pending' | 'activated' = 'all';
 let historySearchQuery = '';
 let lastRecordedHistoryKey = '';
 let lastRecordedHistoryAt = 0;
@@ -282,14 +309,18 @@ let currentUsername = '';
 let formStatus: 'standby' | 'processing' | 'active' = 'standby';
 let statusFilter: 'all' | 'standby' | 'processing' | 'active' = 'all';
 let searchQuery = '';
-let deleteTargetId: string | null = null;
+let deleteTarget: { type: 'activation' | 'history'; id: string } | null = null;
 let lastDataHash = '';
 let lastHistoryHash = '';
+let activationsLoadedOnce = false;
+let historyLoadedOnce = false;
 let countdownInterval = 0;
 let refreshCountdown = 5;
 let autoRefreshTicks = 0;
 let autoRefreshInFlight = false;
 let toastTimer = 0;
+let toastPaused = false;
+const textCopyTimers = new WeakMap<HTMLButtonElement, number>();
 
 let modalScanner: FastQrCameraScanner | null = null;
 let modalScannerActive = false;
@@ -399,20 +430,29 @@ toggleLoginPasswordBtn?.addEventListener('click', () => {
   const showing = loginPassword.type === 'text';
   loginPassword.type = showing ? 'password' : 'text';
   toggleLoginPasswordBtn.setAttribute('aria-pressed', String(!showing));
-  toggleLoginPasswordBtn.textContent = t(showing ? 'Show' : 'Hide');
+  toggleLoginPasswordBtn.textContent = showing ? 'Show' : 'Hide';
 });
 
 function enableBackdropFallback(dialog: HTMLDialogElement) {
   if ('closedBy' in HTMLDialogElement.prototype) return;
-  dialog.addEventListener('click', (event) => {
-    if (event.target !== dialog) return;
+  let pointerDownOutside = false;
+  const isOutside = (event: PointerEvent) => {
     const r = dialog.getBoundingClientRect();
-    const inside =
-      r.top <= event.clientY &&
-      event.clientY <= r.top + r.height &&
-      r.left <= event.clientX &&
-      event.clientX <= r.left + r.width;
-    if (!inside) dialog.close();
+    return (
+      event.clientY < r.top ||
+      event.clientY > r.top + r.height ||
+      event.clientX < r.left ||
+      event.clientX > r.left + r.width
+    );
+  };
+  dialog.addEventListener('pointerdown', (event) => {
+    pointerDownOutside = event.target === dialog && isOutside(event);
+  });
+  dialog.addEventListener('pointerup', (event) => {
+    if (pointerDownOutside && event.target === dialog && isOutside(event)) {
+      dialog.close();
+    }
+    pointerDownOutside = false;
   });
 }
 
@@ -462,13 +502,127 @@ function generateQuickRedirectLink(lpa: LpaData, phone?: string): string {
   return `${window.location.origin}/redirect?${params.toString()}`;
 }
 
-function showToast(msg: string) {
+function scheduleToastDismiss(delayMs = 3000) {
   clearTimeout(toastTimer);
-  dashboardToast.textContent = msg;
-  dashboardToast.hidden = false;
+  if (toastPaused) return;
   toastTimer = window.setTimeout(() => {
-    dashboardToast.hidden = true;
-  }, 2600);
+    dismissToast();
+  }, delayMs);
+}
+
+function dismissToast() {
+  clearTimeout(toastTimer);
+  dashboardToast.classList.remove('is-open');
+  try {
+    (dashboardToast as HTMLElement & { hidePopover?: () => void }).hidePopover?.();
+  } catch {
+    // Ignore popover state errors on older browsers
+  }
+  dashboardToast.hidden = true;
+}
+
+function announceStatus(msg: string, tone: 'ok' | 'info' | 'error' = 'ok') {
+  const nav = navigator as Navigator & {
+    ariaNotify?: (message: string, opts?: { priority?: 'normal' | 'high' }) => void;
+  };
+  if (typeof nav.ariaNotify === 'function') {
+    nav.ariaNotify(t(msg), { priority: tone === 'error' ? 'high' : 'normal' });
+    return;
+  }
+  if (adminSrStatus) {
+    adminSrStatus.textContent = '';
+    window.requestAnimationFrame(() => {
+      if (adminSrStatus) adminSrStatus.textContent = msg;
+    });
+  }
+}
+
+function showToast(msg: string, tone: 'ok' | 'info' | 'error' = 'ok') {
+  clearTimeout(toastTimer);
+  if (dashboardToastMsg) {
+    dashboardToastMsg.textContent = msg;
+  } else {
+    dashboardToast.textContent = msg;
+  }
+  dashboardToast.dataset.tone = tone;
+  dashboardToast.hidden = false;
+  dashboardToast.classList.add('is-open');
+  try {
+    (dashboardToast as HTMLElement & { showPopover?: () => void }).showPopover?.();
+  } catch {
+    // Graceful inline/fixed fallback on older browsers
+  }
+  announceStatus(msg, tone);
+  scheduleToastDismiss(tone === 'error' ? 4200 : 3000);
+}
+
+dashboardToastClose?.addEventListener('click', () => dismissToast());
+dashboardToast.addEventListener('pointerenter', () => {
+  toastPaused = true;
+  clearTimeout(toastTimer);
+});
+dashboardToast.addEventListener('pointerleave', () => {
+  toastPaused = false;
+  if (!dashboardToast.hidden) scheduleToastDismiss(1800);
+});
+dashboardToast.addEventListener('focusin', () => {
+  toastPaused = true;
+  clearTimeout(toastTimer);
+});
+dashboardToast.addEventListener('focusout', () => {
+  toastPaused = false;
+  if (!dashboardToast.hidden) scheduleToastDismiss(1800);
+});
+
+async function copyTextWithFeedback(
+  text: string,
+  opts: {
+    triggerBtn?: HTMLButtonElement | null;
+    toastText?: string;
+    btnTextDefault?: string;
+    btnTextCopied?: string;
+    skipToast?: boolean;
+  } = {}
+) {
+  const btn = opts.triggerBtn ?? null;
+  const resetBtnState = () => {
+    if (!btn || !btn.isConnected) return;
+    btn.removeAttribute('data-copied');
+    btn.removeAttribute('data-failed');
+    if (opts.btnTextDefault) btn.textContent = opts.btnTextDefault;
+  };
+  if (btn) {
+    const prev = textCopyTimers.get(btn);
+    if (prev) clearTimeout(prev);
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+    if (btn) {
+      btn.removeAttribute('data-failed');
+      btn.setAttribute('data-copied', '');
+      if (opts.btnTextCopied) btn.textContent = opts.btnTextCopied;
+    }
+    if (!opts.skipToast && opts.toastText) {
+      showToast(opts.toastText);
+    }
+  } catch {
+    if (btn) {
+      btn.removeAttribute('data-copied');
+      btn.setAttribute('data-failed', '');
+      if (opts.btnTextDefault) btn.textContent = 'Failed';
+    }
+    if (!opts.skipToast) {
+      showToast('Failed to copy to clipboard.', 'error');
+    }
+  }
+  if (btn) {
+    textCopyTimers.set(
+      btn,
+      window.setTimeout(() => {
+        resetBtnState();
+      }, 2200)
+    );
+  }
 }
 
 function showError(target: HTMLElement | null | undefined, msg: string) {
@@ -569,9 +723,9 @@ async function copyQrImagePayload(
         opts.triggerBtn.setAttribute('data-copied', '');
       }
       if (opts.statusEl) {
-        opts.statusEl.textContent = t(opts.statusCopiedText || opts.toastText);
+        opts.statusEl.textContent = opts.statusCopiedText || opts.toastText;
       }
-      showToast(t(opts.toastText));
+      showToast(opts.toastText);
     } else {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -585,16 +739,16 @@ async function copyQrImagePayload(
         opts.triggerBtn.removeAttribute('data-failed');
         opts.triggerBtn.setAttribute('data-copied', '');
       }
-      if (opts.statusEl) opts.statusEl.textContent = t('Saved QR photo as PNG.');
-      showToast(t('Saved QR photo as PNG.'));
+      if (opts.statusEl) opts.statusEl.textContent = 'Saved QR photo as PNG.';
+      showToast('Saved QR photo as PNG.');
     }
   } catch {
     if (opts.triggerBtn) {
       opts.triggerBtn.removeAttribute('data-copied');
       opts.triggerBtn.setAttribute('data-failed', '');
     }
-    if (opts.statusEl) opts.statusEl.textContent = t('Could not copy QR image.');
-    showToast(t('Could not copy QR image.'));
+    if (opts.statusEl) opts.statusEl.textContent = 'Could not copy QR image.';
+    showToast('Could not copy QR image.', 'error');
   }
 
   if (opts.triggerBtn) {
@@ -653,10 +807,14 @@ function formatDateParts(dateStr: string): { date: string; time: string } {
 }
 
 function updateStats() {
-  statTotal.textContent = String(activations.length);
+  const totalStr = String(activations.length);
+  statTotal.textContent = totalStr;
   statStandby.textContent = String(activations.filter((a) => a.status === 'standby').length);
   statProcessing.textContent = String(activations.filter((a) => a.status === 'processing').length);
   statActive.textContent = String(activations.filter((a) => a.status === 'active').length);
+  if (activationsCountBadge) {
+    activationsCountBadge.textContent = totalStr;
+  }
 }
 
 function getFilteredActivations(): ActivationRecord[] {
@@ -673,23 +831,70 @@ function getFilteredActivations(): ActivationRecord[] {
   });
 }
 
+function resetActivationFilters() {
+  statusFilter = 'all';
+  searchQuery = '';
+  if (activationSearchInput) activationSearchInput.value = '';
+  try {
+    localStorage.setItem(STATUS_FILTER_KEY, 'all');
+  } catch {
+    // Ignore storage restrictions
+  }
+  for (const card of statFilterBtns) {
+    card.setAttribute('aria-pressed', String(card.dataset.filter === 'all'));
+  }
+  renderActivations();
+}
+
 function renderActivations() {
   syncTableHeaderVars();
   activationsList.replaceChildren();
   const visibleRows = getFilteredActivations();
+  const hasFilters = statusFilter !== 'all' || searchQuery.trim() !== '';
+
+  if (activationsFilterBar && activationsFilterSummary) {
+    if (hasFilters && activations.length > 0) {
+      activationsFilterBar.hidden = false;
+      activationsFilterSummary.textContent = `Showing ${visibleRows.length} of ${activations.length}`;
+    } else {
+      activationsFilterBar.hidden = true;
+      activationsFilterSummary.textContent = '';
+    }
+  }
+
+  if (!activationsLoadedOnce) {
+    if (activationsSkeleton) activationsSkeleton.hidden = false;
+    activationsTable.hidden = true;
+    emptyState.hidden = true;
+    return;
+  }
+  if (activationsSkeleton) activationsSkeleton.hidden = true;
 
   if (visibleRows.length === 0) {
+    activationsTable.hidden = true;
     emptyState.hidden = false;
     if (activations.length === 0) {
       emptyStateTitle.textContent = 'No activations yet';
       emptyStateSub.textContent = 'Click "+ New Activation" above to create your first activation link.';
+      if (emptyStateActionBtn) {
+        emptyStateActionBtn.hidden = false;
+        emptyStateActionBtn.textContent = '+ New Activation';
+        emptyStateActionBtn.dataset.emptyAction = 'create';
+      }
     } else {
       emptyStateTitle.textContent = 'No matching activations';
       emptyStateSub.textContent = 'Try clearing your search or selecting All Activations above.';
+      if (emptyStateActionBtn) {
+        emptyStateActionBtn.hidden = false;
+        emptyStateActionBtn.textContent = 'Reset filters';
+        emptyStateActionBtn.dataset.emptyAction = 'reset';
+      }
     }
     return;
   }
+  activationsTable.hidden = false;
   emptyState.hidden = true;
+  if (emptyStateActionBtn) emptyStateActionBtn.hidden = true;
 
   for (const a of visibleRows) {
     const tr = document.createElement('tr');
@@ -816,7 +1021,12 @@ function renderActivations() {
     copyBtn.className = 'icon-btn is-compact-pill';
     copyBtn.textContent = 'Copy Link';
     copyBtn.addEventListener('click', () => {
-      void navigator.clipboard.writeText(getActivationLink(a.id)).then(() => showToast(t('Activation link copied.')));
+      void copyTextWithFeedback(getActivationLink(a.id), {
+        triggerBtn: copyBtn,
+        toastText: 'Activation link copied.',
+        btnTextDefault: 'Copy Link',
+        btnTextCopied: 'Copied'
+      });
     });
 
     const previewAnchor = document.createElement('a');
@@ -842,7 +1052,7 @@ function renderActivations() {
     delBtn.title = t('Delete activation');
     delBtn.setAttribute('aria-label', `${t('Delete activation')} ${a.id}`);
     delBtn.append(createSvgIcon(ICON_PATHS.trash));
-    delBtn.addEventListener('click', () => openDeleteModal(a.id));
+    delBtn.addEventListener('click', () => openDeleteModal('activation', a.id));
 
     actionsWrap.append(copyBtn, previewAnchor, editBtn, delBtn);
     actionsTd.append(actionsWrap);
@@ -852,9 +1062,11 @@ function renderActivations() {
   }
 }
 
-function setRefreshPillText(text: string) {
-  for (const pill of refreshPills) {
-    pill.textContent = text;
+function setRefreshPillText(text: string, syncing = false) {
+  for (const btn of refreshBtns) {
+    btn.textContent = text;
+    btn.classList.toggle('is-syncing', syncing);
+    btn.disabled = syncing;
   }
 }
 
@@ -862,7 +1074,7 @@ async function runAutoRefreshCycle() {
   if (dashboard.hidden || document.hidden || autoRefreshInFlight) return;
   autoRefreshInFlight = true;
   autoRefreshTicks += 1;
-  setRefreshPillText('Checking…');
+  setRefreshPillText('Checking…', true);
   try {
     const shouldRefreshStatus =
       tabStatus.getAttribute('aria-selected') === 'true' || autoRefreshTicks % 6 === 0;
@@ -874,9 +1086,15 @@ async function runAutoRefreshCycle() {
   } finally {
     autoRefreshInFlight = false;
     refreshCountdown = 5;
-    setRefreshPillText(`Auto-refresh: ${refreshCountdown}s`);
+    setRefreshPillText(`Auto-refresh: ${refreshCountdown}s`, false);
   }
 }
+
+refreshBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    void runAutoRefreshCycle();
+  });
+});
 
 function stopAutoRefresh() {
   if (countdownInterval) {
@@ -888,7 +1106,7 @@ function stopAutoRefresh() {
 function startAutoRefresh() {
   stopAutoRefresh();
   refreshCountdown = 5;
-  setRefreshPillText(`Auto-refresh: ${refreshCountdown}s`);
+  setRefreshPillText(`Auto-refresh: ${refreshCountdown}s`, false);
 
   countdownInterval = window.setInterval(() => {
     if (document.hidden || dashboard.hidden || autoRefreshInFlight) return;
@@ -896,7 +1114,7 @@ function startAutoRefresh() {
     if (refreshCountdown <= 0) {
       void runAutoRefreshCycle();
     } else {
-      setRefreshPillText(`Auto-refresh: ${refreshCountdown}s`);
+      setRefreshPillText(`Auto-refresh: ${refreshCountdown}s`, false);
     }
   }, 1000);
 }
@@ -910,12 +1128,18 @@ async function loadActivations(silent = false) {
       return;
     }
     if (!res.ok) {
+      if (!activationsLoadedOnce) {
+        activationsLoadedOnce = true;
+        renderActivations();
+      }
       if (!silent) showError(dashboardError, 'Could not load activations.');
       return;
     }
     const data = (await res.json()) as ActivationRecord[];
+    const wasLoaded = activationsLoadedOnce;
+    activationsLoadedOnce = true;
     const hash = JSON.stringify(data);
-    if (!silent || hash !== lastDataHash) {
+    if (!silent || !wasLoaded || hash !== lastDataHash) {
       lastDataHash = hash;
       activations = data;
       renderActivations();
@@ -923,6 +1147,10 @@ async function loadActivations(silent = false) {
     }
     clearError(dashboardError);
   } catch {
+    if (!activationsLoadedOnce) {
+      activationsLoadedOnce = true;
+      renderActivations();
+    }
     if (!silent) showError(dashboardError, 'Network error while loading activations.');
   }
 }
@@ -966,6 +1194,18 @@ function restoreSavedWorkspacePrefs() {
       historySortOrder = savedSort;
       if (historySortSelect) historySortSelect.value = savedSort;
     }
+
+    const savedHistoryFilter = localStorage.getItem(HISTORY_FILTER_KEY);
+    if (
+      savedHistoryFilter === 'all' ||
+      savedHistoryFilter === 'pending' ||
+      savedHistoryFilter === 'activated'
+    ) {
+      historyStatusFilter = savedHistoryFilter;
+      for (const chip of historyFilterChips) {
+        chip.setAttribute('aria-pressed', String(chip.dataset.historyFilter === savedHistoryFilter));
+      }
+    }
   } catch {
     // Ignore storage restrictions
   }
@@ -975,6 +1215,7 @@ function clearSavedWorkspaceState() {
   try {
     localStorage.removeItem(ACTIVE_TAB_KEY);
     localStorage.removeItem(STATUS_FILTER_KEY);
+    localStorage.removeItem(HISTORY_FILTER_KEY);
   } catch {
     // Ignore storage restrictions
   }
@@ -1001,6 +1242,10 @@ function showDashboard(username: string) {
   syncTableHeaderVars();
   lastDataHash = '';
   lastHistoryHash = '';
+  activationsLoadedOnce = false;
+  historyLoadedOnce = false;
+  renderActivations();
+  renderHistory();
   autoRefreshTicks = 0;
   void loadActivations().then(() => startAutoRefresh());
   void loadHistory();
@@ -1010,25 +1255,56 @@ function showDashboard(username: string) {
 
 // Generated eSIM History Controllers
 function updateHistoryBadge() {
+  const totalCount = historyEntries.length;
+  const activatedCount = historyEntries.filter((h) => Boolean(h.activated)).length;
+  const pendingCount = totalCount - activatedCount;
+
   if (historyCountBadge) {
-    historyCountBadge.textContent = String(historyEntries.length);
+    historyCountBadge.textContent = String(totalCount);
+  }
+  if (historyChipAll) {
+    historyChipAll.textContent = String(totalCount);
+  }
+  if (historyChipPending) {
+    historyChipPending.textContent = String(pendingCount);
+  }
+  if (historyChipActivated) {
+    historyChipActivated.textContent = String(activatedCount);
   }
   if (clearHistoryBtn) {
-    clearHistoryBtn.disabled = historyEntries.length === 0;
+    clearHistoryBtn.disabled = totalCount === 0;
   }
+}
+
+function resetHistoryFilters() {
+  historyStatusFilter = 'all';
+  historySearchQuery = '';
+  if (historySearchInput) historySearchInput.value = '';
+  try {
+    localStorage.setItem(HISTORY_FILTER_KEY, 'all');
+  } catch {
+    // Ignore storage restrictions
+  }
+  for (const chip of historyFilterChips) {
+    chip.setAttribute('aria-pressed', String(chip.dataset.historyFilter === 'all'));
+  }
+  renderHistory();
 }
 
 function getFilteredAndSortedHistory(): HistoryRecord[] {
   const q = historySearchQuery.trim().toLowerCase();
-  const filtered = q
-    ? historyEntries.filter(
-        (h) =>
-          (h.phoneNumber || '').toLowerCase().includes(q) ||
-          h.smdpAddress.toLowerCase().includes(q) ||
-          h.activationCode.toLowerCase().includes(q) ||
-          h.lpaCode.toLowerCase().includes(q)
-      )
-    : [...historyEntries];
+  const filtered = historyEntries.filter((h) => {
+    const isActivated = Boolean(h.activated);
+    if (historyStatusFilter === 'pending' && isActivated) return false;
+    if (historyStatusFilter === 'activated' && !isActivated) return false;
+    if (!q) return true;
+    return (
+      (h.phoneNumber || '').toLowerCase().includes(q) ||
+      h.smdpAddress.toLowerCase().includes(q) ||
+      h.activationCode.toLowerCase().includes(q) ||
+      h.lpaCode.toLowerCase().includes(q)
+    );
+  });
 
   filtered.sort((a, b) => {
     const tA = new Date(a.createdAt).getTime() || 0;
@@ -1045,18 +1321,46 @@ function renderHistory() {
   historyList.replaceChildren();
 
   const rows = getFilteredAndSortedHistory();
+  const hasFilters = historyStatusFilter !== 'all' || historySearchQuery.trim() !== '';
+
+  if (historyFilterBar && historyFilterSummary) {
+    if (hasFilters && historyEntries.length > 0) {
+      historyFilterBar.hidden = false;
+      historyFilterSummary.textContent = `Showing ${rows.length} of ${historyEntries.length}`;
+    } else {
+      historyFilterBar.hidden = true;
+      historyFilterSummary.textContent = '';
+    }
+  }
+
+  if (!historyLoadedOnce) {
+    if (historySkeleton) historySkeleton.hidden = false;
+    historyTable.hidden = true;
+    historyEmptyState.hidden = true;
+    return;
+  }
+  if (historySkeleton) historySkeleton.hidden = true;
+
   if (rows.length === 0) {
+    historyTable.hidden = true;
     historyEmptyState.hidden = false;
     if (historyEntries.length === 0) {
       historyEmptyTitle.textContent = 'No generated eSIMs yet';
       historyEmptySub.textContent = 'Links generated in the Quick eSIM Link tab are automatically saved here with date and time.';
+      if (historyEmptyActionBtn) historyEmptyActionBtn.hidden = true;
     } else {
       historyEmptyTitle.textContent = 'No matching history entries';
       historyEmptySub.textContent = 'Try clearing your search filter.';
+      if (historyEmptyActionBtn) {
+        historyEmptyActionBtn.hidden = false;
+        historyEmptyActionBtn.textContent = 'Reset filters';
+      }
     }
     return;
   }
+  historyTable.hidden = false;
   historyEmptyState.hidden = true;
+  if (historyEmptyActionBtn) historyEmptyActionBtn.hidden = true;
 
   for (const h of rows) {
     const tr = document.createElement('tr');
@@ -1144,7 +1448,12 @@ function renderHistory() {
     copyBtn.className = 'icon-btn is-compact-pill';
     copyBtn.textContent = 'Copy Link';
     copyBtn.addEventListener('click', () => {
-      void navigator.clipboard.writeText(quickUrl).then(() => showToast(t('Quick activation link copied.')));
+      void copyTextWithFeedback(quickUrl, {
+        triggerBtn: copyBtn,
+        toastText: 'Quick activation link copied.',
+        btnTextDefault: 'Copy Link',
+        btnTextCopied: 'Copied'
+      });
     });
 
     const copyQrBtn = document.createElement('button');
@@ -1176,7 +1485,7 @@ function renderHistory() {
       if (qlPhoneInput) qlPhoneInput.value = h.phoneNumber || '';
       selectWorkspaceTab(tabQuicklink);
       void displayQlResult(lpaObj, h.phoneNumber, false);
-      showToast(t('Loaded into Quick eSIM Link.'));
+      showToast('Loaded into Quick eSIM Link.');
     });
 
     const previewA = document.createElement('a');
@@ -1194,7 +1503,7 @@ function renderHistory() {
     delBtn.title = t('Delete history entry');
     delBtn.setAttribute('aria-label', `${t('Delete history entry')} ${h.id}`);
     delBtn.append(createSvgIcon(ICON_PATHS.trash));
-    delBtn.addEventListener('click', () => void deleteHistoryEntry(h.id));
+    delBtn.addEventListener('click', () => openDeleteModal('history', h.id));
 
     actionsWrap.append(activateBtn, copyBtn, copyQrBtn, loadBtn, previewA, delBtn);
     actionsTd.append(actionsWrap);
@@ -1636,15 +1945,27 @@ async function loadHistory(silent = false) {
       showLogin();
       return;
     }
-    if (!res.ok) return;
+    if (!res.ok) {
+      if (!historyLoadedOnce) {
+        historyLoadedOnce = true;
+        renderHistory();
+      }
+      return;
+    }
     const data = (await res.json()) as HistoryRecord[];
+    const wasLoaded = historyLoadedOnce;
+    historyLoadedOnce = true;
     const hash = JSON.stringify(data);
-    if (!silent || hash !== lastHistoryHash) {
+    if (!silent || !wasLoaded || hash !== lastHistoryHash) {
       lastHistoryHash = hash;
       historyEntries = data;
       renderHistory();
     }
   } catch {
+    if (!historyLoadedOnce) {
+      historyLoadedOnce = true;
+      renderHistory();
+    }
     // Non-blocking fallback
   }
 }
@@ -1738,22 +2059,60 @@ async function toggleHistoryActivated(id: string, nextActivated: boolean, trigge
   }
 }
 
-async function deleteHistoryEntry(id: string) {
+async function deleteHistoryEntry(id: string): Promise<boolean> {
   try {
     const res = await apiFetch(`/admin/history/${encodeURIComponent(id)}`, { method: 'DELETE' });
-    if (!res.ok) return;
+    if (res.status === 401 || res.status === 403) {
+      clearStoredToken();
+      showLogin();
+      return false;
+    }
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      showError(deleteError, data.error || 'Failed to delete history entry.');
+      return false;
+    }
     historyEntries = historyEntries.filter((h) => h.id !== id);
     lastHistoryHash = JSON.stringify(historyEntries);
     renderHistory();
     showToast('History entry deleted.');
+    return true;
   } catch {
-    showError(dashboardError, 'Could not delete history entry.');
+    showError(deleteError, 'Network error while deleting history entry.');
+    return false;
   }
 }
 
 historySearchInput?.addEventListener('input', () => {
   historySearchQuery = historySearchInput.value;
   renderHistory();
+});
+
+for (const chip of historyFilterChips) {
+  chip.addEventListener('click', () => {
+    const nextFilter = (chip.dataset.historyFilter as 'all' | 'pending' | 'activated') || 'all';
+    historyStatusFilter = nextFilter;
+    try {
+      localStorage.setItem(HISTORY_FILTER_KEY, nextFilter);
+    } catch {
+      // Ignore storage restrictions
+    }
+    for (const c of historyFilterChips) {
+      c.setAttribute('aria-pressed', String(c === chip));
+    }
+    renderHistory();
+  });
+}
+
+activationsResetFiltersBtn?.addEventListener('click', resetActivationFilters);
+historyResetFiltersBtn?.addEventListener('click', resetHistoryFilters);
+historyEmptyActionBtn?.addEventListener('click', resetHistoryFilters);
+emptyStateActionBtn?.addEventListener('click', () => {
+  if (emptyStateActionBtn.dataset.emptyAction === 'create') {
+    openCreateModal();
+  } else {
+    resetActivationFilters();
+  }
 });
 
 historySortSelect?.addEventListener('change', () => {
@@ -1888,8 +2247,8 @@ statusCleanupBtn?.addEventListener('click', async () => {
     const removed = Number(report.totalDeleted || 0);
     showToast(
       removed > 0
-        ? t('Storage cleanup complete.')
-        : t('Storage already within limits.')
+        ? 'Storage cleanup complete.'
+        : 'Storage already within limits.'
     );
     await loadSystemStatus(false);
   } catch {
@@ -2047,9 +2406,18 @@ function openEditModal(a: ActivationRecord) {
   activationDialog.showModal();
 }
 
-function openDeleteModal(id: string) {
-  deleteTargetId = id;
+function openDeleteModal(type: 'activation' | 'history', id: string) {
+  deleteTarget = { type, id };
   clearError(deleteError);
+  if (deleteTitle) {
+    deleteTitle.textContent = type === 'history' ? 'Delete History Entry?' : 'Delete Activation?';
+  }
+  if (deleteCopy) {
+    deleteCopy.textContent =
+      type === 'history'
+        ? 'This action cannot be undone. This eSIM entry will be permanently removed from history.'
+        : 'This action cannot be undone. The customer link will stop working.';
+  }
   deleteDialog.showModal();
 }
 
@@ -2060,6 +2428,11 @@ loginForm.addEventListener('submit', async (e) => {
 
   const cleanUsername = loginUsername.value.trim();
   const rememberMe = loginRemember ? loginRemember.checked : true;
+
+  if (loginSubmitBtn) {
+    loginSubmitBtn.disabled = true;
+    loginSubmitBtn.textContent = 'Signing in…';
+  }
 
   try {
     const res = await apiFetch('/auth/login', {
@@ -2116,6 +2489,11 @@ loginForm.addEventListener('submit', async (e) => {
     }
   } catch {
     showError(loginError, 'Connection error. Please try again.');
+  } finally {
+    if (loginSubmitBtn) {
+      loginSubmitBtn.disabled = false;
+      loginSubmitBtn.textContent = 'Sign in';
+    }
   }
 });
 
@@ -2245,20 +2623,32 @@ adminCutoutBtn.addEventListener('click', async () => {
   } catch (err: unknown) {
     const errObj = err as { name?: string; message?: string };
     if (errObj?.name !== 'NotAllowedError') {
-      showError(formError, `Screen cutout failed: ${errObj?.message || 'Unknown error'}`);
+      showError(formError, `Screen cutout capture failed: ${errObj?.message || 'Unknown error'}`);
     }
   }
 });
 
-document.getElementById('copy-full-link-btn')?.addEventListener('click', () => {
+const copyFullLinkBtn = document.getElementById('copy-full-link-btn') as HTMLButtonElement | null;
+copyFullLinkBtn?.addEventListener('click', () => {
   if (linkDisplay.value) {
-    void navigator.clipboard.writeText(linkDisplay.value).then(() => showToast('Customer link copied.'));
+    void copyTextWithFeedback(linkDisplay.value, {
+      triggerBtn: copyFullLinkBtn,
+      btnTextDefault: 'Copy',
+      btnTextCopied: 'Copied',
+      skipToast: true
+    });
   }
 });
 
-document.getElementById('copy-short-link-btn')?.addEventListener('click', () => {
+const copyShortLinkBtn = document.getElementById('copy-short-link-btn') as HTMLButtonElement | null;
+copyShortLinkBtn?.addEventListener('click', () => {
   if (shortLinkDisplay.value) {
-    void navigator.clipboard.writeText(shortLinkDisplay.value).then(() => showToast('Short link copied.'));
+    void copyTextWithFeedback(shortLinkDisplay.value, {
+      triggerBtn: copyShortLinkBtn,
+      btnTextDefault: 'Copy',
+      btnTextCopied: 'Copied',
+      skipToast: true
+    });
   }
 });
 
@@ -2397,6 +2787,13 @@ async function displayQlResult(lpa: LpaData, phone?: string, recordHistory = tru
 
   if (recordHistory) {
     void recordHistoryEntry(lpa, currentQlPhone);
+    if (window.matchMedia('(max-width: 859px)').matches) {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('ql-result-heading')?.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    }
   }
 }
 
@@ -2583,8 +2980,43 @@ qlCutoutBtn?.addEventListener('click', async () => {
   } catch (err: unknown) {
     const errObj = err as { name?: string; message?: string };
     if (errObj?.name !== 'NotAllowedError') {
-      showError(qlErrorBox, `Screen cutout failed: ${errObj?.message || 'Unknown error'}`);
+      showError(qlErrorBox, `Screen cutout capture failed: ${errObj?.message || 'Unknown error'}`);
     }
+  }
+});
+
+qlPasteBtn?.addEventListener('click', async () => {
+  clearError(qlErrorBox);
+  if (!navigator.clipboard?.readText) {
+    showError(qlErrorBox, 'Clipboard access was blocked. Paste directly into the SM-DP+ box.');
+    return;
+  }
+  try {
+    const rawText = (await navigator.clipboard.readText()).trim();
+    if (!rawText) {
+      showError(qlErrorBox, 'Clipboard is empty.');
+      return;
+    }
+    const parsed = parseLpaCode(rawText);
+    if (parsed) {
+      if (qlSmdpInput) qlSmdpInput.value = parsed.smdpAddress;
+      if (qlCodeInput) qlCodeInput.value = parsed.activationCode;
+      if (qlConfirmInput) qlConfirmInput.value = parsed.confirmationCode;
+      await displayQlResult(parsed, qlPhoneInput?.value);
+      showToast('Pasted LPA from clipboard.');
+      return;
+    }
+    if (!/\s|\$/.test(rawText) && rawText.includes('.')) {
+      if (qlSmdpInput) {
+        qlSmdpInput.value = rawText;
+        qlCodeInput?.focus();
+      }
+      showToast('Pasted SM-DP+ from clipboard.');
+      return;
+    }
+    showError(qlErrorBox, 'No valid LPA code found in clipboard.');
+  } catch {
+    showError(qlErrorBox, 'Clipboard access was blocked. Paste directly into the SM-DP+ box.');
   }
 });
 
@@ -2667,7 +3099,12 @@ for (const btn of qlQrModeButtons) {
 qlCopyLinkBtn?.addEventListener('click', () => {
   if (!currentQlLpa) return;
   const link = generateQuickRedirectLink(currentQlLpa, currentQlPhone);
-  void navigator.clipboard.writeText(link).then(() => showToast(t('Quick activation link copied.')));
+  void copyTextWithFeedback(link, {
+    triggerBtn: qlCopyLinkBtn,
+    toastText: 'Quick activation link copied.',
+    btnTextDefault: 'Copy Link',
+    btnTextCopied: 'Copied'
+  });
 });
 
 qlCopyLpaQrBtn?.addEventListener('click', () => {
@@ -2743,22 +3180,36 @@ qlResetBtn?.addEventListener('click', () => {
 // Delete & Password Dialogs
 document.getElementById('delete-close')?.addEventListener('click', () => deleteDialog.close());
 document.getElementById('delete-cancel-btn')?.addEventListener('click', () => deleteDialog.close());
-document.getElementById('delete-confirm-btn')?.addEventListener('click', async () => {
-  if (!deleteTargetId) return;
+deleteConfirmBtn?.addEventListener('click', async () => {
+  if (!deleteTarget) return;
+  const target = deleteTarget;
   clearError(deleteError);
+  deleteConfirmBtn.disabled = true;
+  deleteConfirmBtn.textContent = 'Deleting…';
   try {
-    const res = await apiFetch(`/admin/activations/${encodeURIComponent(deleteTargetId)}`, { method: 'DELETE' });
+    if (target.type === 'history') {
+      const deleted = await deleteHistoryEntry(target.id);
+      if (deleted) {
+        deleteDialog.close();
+        deleteTarget = null;
+      }
+      return;
+    }
+    const res = await apiFetch(`/admin/activations/${encodeURIComponent(target.id)}`, { method: 'DELETE' });
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       showError(deleteError, data.error || 'Failed to delete activation.');
       return;
     }
     deleteDialog.close();
-    deleteTargetId = null;
+    deleteTarget = null;
     showToast('Activation deleted.');
     await loadActivations();
   } catch {
     showError(deleteError, 'Network error while deleting activation.');
+  } finally {
+    deleteConfirmBtn.disabled = false;
+    deleteConfirmBtn.textContent = 'Delete';
   }
 });
 
@@ -2787,6 +3238,11 @@ changePwForm.addEventListener('submit', async (e) => {
     return;
   }
 
+  if (changePwSubmitBtn) {
+    changePwSubmitBtn.disabled = true;
+    changePwSubmitBtn.textContent = 'Updating…';
+  }
+
   try {
     const res = await apiFetch('/auth/change-password', {
       method: 'POST',
@@ -2806,6 +3262,11 @@ changePwForm.addEventListener('submit', async (e) => {
     showToast('Password updated.');
   } catch {
     showError(changePwError, 'Connection error. Please try again.');
+  } finally {
+    if (changePwSubmitBtn) {
+      changePwSubmitBtn.disabled = false;
+      changePwSubmitBtn.textContent = 'Update Password';
+    }
   }
 });
 
@@ -2832,6 +3293,11 @@ resetPwForm.addEventListener('submit', async (e) => {
     return;
   }
 
+  if (resetPwSubmitBtn) {
+    resetPwSubmitBtn.disabled = true;
+    resetPwSubmitBtn.textContent = 'Resetting…';
+  }
+
   try {
     const res = await apiFetch('/auth/reset-password', {
       method: 'POST',
@@ -2850,8 +3316,84 @@ resetPwForm.addEventListener('submit', async (e) => {
     window.setTimeout(() => resetPwDialog.close(), 1500);
   } catch {
     showError(resetPwError, 'Connection error. Please try again.');
+  } finally {
+    if (resetPwSubmitBtn) {
+      resetPwSubmitBtn.disabled = false;
+      resetPwSubmitBtn.textContent = 'Reset Password';
+    }
   }
 });
+
+let lastSlashShortcutAt = 0;
+
+function guardSlashShortcutInput(input: HTMLInputElement | null, onChange: () => void) {
+  if (!input) return;
+  input.addEventListener('beforeinput', (e) => {
+    if (e.data === '/' && performance.now() - lastSlashShortcutAt < 150) {
+      e.preventDefault();
+    }
+  });
+  input.addEventListener('input', () => {
+    if (performance.now() - lastSlashShortcutAt < 150 && input.value.startsWith('/')) {
+      input.value = input.value.slice(1);
+      lastSlashShortcutAt = 0;
+      onChange();
+    }
+  });
+}
+
+guardSlashShortcutInput(activationSearchInput, () => {
+  searchQuery = activationSearchInput.value;
+  renderActivations();
+});
+guardSlashShortcutInput(historySearchInput, () => {
+  historySearchQuery = historySearchInput.value;
+  renderHistory();
+});
+
+function handleAdminSearchKeydown(event: KeyboardEvent) {
+  if (dashboard.hidden || document.querySelector('dialog[open]')) return;
+  const active = document.activeElement as HTMLElement | null;
+  if (event.key === 'Escape' && (active === activationSearchInput || active === historySearchInput)) {
+    const input = active as HTMLInputElement;
+    if (input.value) {
+      event.preventDefault();
+      input.value = '';
+      if (input === activationSearchInput) {
+        searchQuery = '';
+        renderActivations();
+      } else {
+        historySearchQuery = '';
+        renderHistory();
+      }
+    }
+    return;
+  }
+  if (
+    event.key === '/' &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    active &&
+    !['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) &&
+    !active.isContentEditable
+  ) {
+    const targetInput =
+      tabHistory.getAttribute('aria-selected') === 'true'
+        ? historySearchInput
+        : tabActivations.getAttribute('aria-selected') === 'true'
+          ? activationSearchInput
+          : null;
+    if (targetInput) {
+      event.preventDefault();
+      lastSlashShortcutAt = performance.now();
+      targetInput.focus();
+      targetInput.select();
+    }
+  }
+}
+
+document.addEventListener('keydown', handleAdminSearchKeydown, true);
 
 function handleAdminVisibilityChange() {
   if (!document.hidden && !dashboard.hidden && countdownInterval) {
@@ -2866,13 +3408,17 @@ document.addEventListener('language-change', () => {
   renderActivations();
   renderHistory();
   if (lastStatusData) renderSystemStatus(lastStatusData);
-  setRefreshPillText(autoRefreshInFlight ? 'Checking…' : `Auto-refresh: ${refreshCountdown}s`);
+  setRefreshPillText(
+    autoRefreshInFlight ? 'Checking…' : `Auto-refresh: ${refreshCountdown}s`,
+    autoRefreshInFlight
+  );
 });
 
 addEventListener(
   'pagehide',
   () => {
     stopAutoRefresh();
+    document.removeEventListener('keydown', handleAdminSearchKeydown, true);
     document.removeEventListener('visibilitychange', handleAdminVisibilityChange);
     void stopModalQrScanner();
     void stopQlScanner();

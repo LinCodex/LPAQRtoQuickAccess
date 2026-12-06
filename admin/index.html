@@ -40,7 +40,17 @@
     <section id="login-screen" class="admin-login-wrap" aria-labelledby="login-title" hidden>
       <div class="utility-card admin-login-card">
         <a class="back-link admin-login-back" href="/">← Back to EZRefill</a>
-        <p class="eyebrow admin-login-eyebrow">EZREFILL / ADMIN</p>
+        <div class="admin-login-brand">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+            <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+            <path d="M14 14h3v3h-3z"/>
+            <path d="M20 14v3"/>
+            <path d="M14 20h7"/>
+          </svg>
+          <span>EZRefill Console</span>
+        </div>
         <h1 id="login-title" class="admin-login-title">Sign in</h1>
         <p class="admin-login-sub">Manage eSIM activations and quick links.</p>
 
@@ -70,7 +80,6 @@
     <section id="dashboard" class="admin-shell" aria-label="Activation dashboard" hidden>
       <div class="admin-topbar">
         <div>
-          <p class="eyebrow admin-topbar-eyebrow">EZREFILL / ADMIN CONSOLE</p>
           <h1>eSIM Control Center</h1>
         </div>
         <div class="admin-user-bar">
@@ -81,38 +90,6 @@
           <button id="open-change-password-btn" type="button" class="lpa-action-btn">Change password</button>
           <button id="logout-btn" type="button" class="lpa-action-btn">Log out</button>
         </div>
-      </div>
-
-      <!-- Clickable Status Overview Filters -->
-      <div class="admin-stats" role="group" aria-label="Filter by activation status">
-        <button type="button" class="admin-stat-card" data-filter="all" aria-pressed="true">
-          <strong id="stat-total" data-no-translate>0</strong>
-          <span class="admin-stat-label-row">
-            <span class="stat-dot is-all" aria-hidden="true"></span>
-            <span>All Activations</span>
-          </span>
-        </button>
-        <button type="button" class="admin-stat-card" data-filter="standby" aria-pressed="false">
-          <strong id="stat-standby" data-no-translate>0</strong>
-          <span class="admin-stat-label-row">
-            <span class="stat-dot is-standby" aria-hidden="true"></span>
-            <span>Standby</span>
-          </span>
-        </button>
-        <button type="button" class="admin-stat-card" data-filter="processing" aria-pressed="false">
-          <strong id="stat-processing" data-no-translate>0</strong>
-          <span class="admin-stat-label-row">
-            <span class="stat-dot is-processing" aria-hidden="true"></span>
-            <span>Processing</span>
-          </span>
-        </button>
-        <button type="button" class="admin-stat-card" data-filter="active" aria-pressed="false">
-          <strong id="stat-active" data-no-translate>0</strong>
-          <span class="admin-stat-label-row">
-            <span class="stat-dot is-active" aria-hidden="true"></span>
-            <span>Active</span>
-          </span>
-        </button>
       </div>
 
       <!-- Accessible Workspace Mode Tabs -->
@@ -131,6 +108,7 @@
             <line x1="7" y1="14" x2="13" y2="14"/>
           </svg>
           <span>Standby &amp; Activations</span>
+          <span id="activations-count-badge" class="admin-tab-badge" data-no-translate>0</span>
         </button>
         <button type="button" id="tab-history" class="admin-tab" role="tab" aria-selected="false" tabindex="-1">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -149,7 +127,12 @@
         </button>
       </div>
 
-      <div id="dashboard-toast" class="lpa-toast" role="status" hidden></div>
+      <div id="dashboard-toast" class="lpa-toast admin-toast" popover="manual" hidden>
+        <span class="admin-toast-dot" aria-hidden="true"></span>
+        <span id="dashboard-toast-msg" class="admin-toast-msg"></span>
+        <button type="button" id="dashboard-toast-close" class="admin-toast-close" aria-label="Dismiss notification">×</button>
+      </div>
+      <div id="admin-sr-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
       <div id="dashboard-error" class="lpa-alert is-error" role="alert" hidden></div>
 
       <!-- Panel 1: Integrated Quick eSIM Activation Link & QR Generator -->
@@ -208,6 +191,9 @@
             <div class="lpa-divider"><span>or enter manually</span></div>
 
             <form id="ql-form" class="admin-ql-form" novalidate>
+              <div class="admin-ql-paste-row">
+                <button id="ql-paste-btn" type="button" class="lpa-action-btn admin-ql-paste-btn">Paste LPA from Clipboard</button>
+              </div>
               <div class="admin-inline-field">
                 <label for="ql-smdp">SM-DP+</label>
                 <input id="ql-smdp" type="text" class="lpa-input" autocomplete="off" spellcheck="false" placeholder="t-mobile.idemia.io or full LPA:1$...">
@@ -250,31 +236,6 @@
             </div>
 
             <div id="ql-result-content" hidden>
-              <div class="lpa-verify-badge">
-                <div class="lpa-verify-badge-header">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <polyline points="20 6 9 17 4 12"/>
-                  </svg>
-                  <span>Verified eSIM Profile</span>
-                </div>
-                <div class="lpa-verify-item">
-                  <span class="lpa-verify-label">SM-DP+ Server</span>
-                  <div id="ql-verify-smdp" class="lpa-verify-value" data-no-translate></div>
-                </div>
-                <div class="lpa-verify-item">
-                  <span class="lpa-verify-label">Activation Code</span>
-                  <div id="ql-verify-code" class="lpa-verify-value" data-no-translate></div>
-                </div>
-                <div id="ql-verify-confirm-row" class="lpa-verify-item" hidden>
-                  <span class="lpa-verify-label">Confirmation Code</span>
-                  <div id="ql-verify-confirm" class="lpa-verify-value" data-no-translate></div>
-                </div>
-                <div id="ql-verify-phone-row" class="lpa-verify-item" hidden>
-                  <span class="lpa-verify-label">Phone Number</span>
-                  <div id="ql-verify-phone" class="lpa-verify-value" data-no-translate></div>
-                </div>
-              </div>
-
               <div class="lpa-link-box">
                 <span class="lpa-verify-label">Quick Activation Link</span>
                 <code id="ql-link-code" class="lpa-link-code" data-no-translate></code>
@@ -300,6 +261,31 @@
                 </div>
                 <p id="ql-qr-status" class="lpa-qr-status" role="status" aria-live="polite"></p>
               </div>
+
+              <div class="lpa-verify-badge">
+                <div class="lpa-verify-badge-header">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                  <span>Verified eSIM Profile</span>
+                </div>
+                <div class="lpa-verify-item">
+                  <span class="lpa-verify-label">SM-DP+ Server</span>
+                  <div id="ql-verify-smdp" class="lpa-verify-value" data-no-translate></div>
+                </div>
+                <div class="lpa-verify-item">
+                  <span class="lpa-verify-label">Activation Code</span>
+                  <div id="ql-verify-code" class="lpa-verify-value" data-no-translate></div>
+                </div>
+                <div id="ql-verify-confirm-row" class="lpa-verify-item" hidden>
+                  <span class="lpa-verify-label">Confirmation Code</span>
+                  <div id="ql-verify-confirm" class="lpa-verify-value" data-no-translate></div>
+                </div>
+                <div id="ql-verify-phone-row" class="lpa-verify-item" hidden>
+                  <span class="lpa-verify-label">Phone Number</span>
+                  <div id="ql-verify-phone" class="lpa-verify-value" data-no-translate></div>
+                </div>
+              </div>
             </div>
           </section>
         </div>
@@ -307,10 +293,42 @@
 
       <!-- Panel 2: Activation Console Table -->
       <div id="panel-activations" class="admin-tabpanel" role="tabpanel" aria-labelledby="tab-activations" hidden>
+        <!-- Clickable Status Overview Filters -->
+        <div class="admin-stats" role="group" aria-label="Filter by activation status">
+          <button type="button" class="admin-stat-card" data-filter="all" aria-pressed="true">
+            <strong id="stat-total" data-no-translate>0</strong>
+            <span class="admin-stat-label-row">
+              <span class="stat-dot is-all" aria-hidden="true"></span>
+              <span>All Activations</span>
+            </span>
+          </button>
+          <button type="button" class="admin-stat-card" data-filter="standby" aria-pressed="false">
+            <strong id="stat-standby" data-no-translate>0</strong>
+            <span class="admin-stat-label-row">
+              <span class="stat-dot is-standby" aria-hidden="true"></span>
+              <span>Standby</span>
+            </span>
+          </button>
+          <button type="button" class="admin-stat-card" data-filter="processing" aria-pressed="false">
+            <strong id="stat-processing" data-no-translate>0</strong>
+            <span class="admin-stat-label-row">
+              <span class="stat-dot is-processing" aria-hidden="true"></span>
+              <span>Processing</span>
+            </span>
+          </button>
+          <button type="button" class="admin-stat-card" data-filter="active" aria-pressed="false">
+            <strong id="stat-active" data-no-translate>0</strong>
+            <span class="admin-stat-label-row">
+              <span class="stat-dot is-active" aria-hidden="true"></span>
+              <span>Active</span>
+            </span>
+          </button>
+        </div>
+
         <div class="admin-toolbar">
           <div class="admin-toolbar-left">
             <h2 id="activations-heading" class="admin-toolbar-heading">Activation Records</h2>
-            <span id="refresh-status" class="admin-refresh-pill" data-refresh-pill>Auto-refresh: 5s</span>
+            <button id="refresh-status" type="button" class="admin-refresh-pill" data-refresh-btn aria-label="Sync activations now">Auto-refresh: 5s</button>
           </div>
           <div class="admin-toolbar-right">
             <search class="admin-search-box admin-inline-field">
@@ -321,7 +339,17 @@
           </div>
         </div>
 
+        <div id="activations-filter-bar" class="admin-filter-bar" hidden>
+          <span id="activations-filter-summary" class="admin-filter-summary"></span>
+          <button id="activations-reset-filters-btn" type="button" class="admin-filter-reset-btn">Reset filters</button>
+        </div>
+
         <div tabindex="0" role="region" aria-labelledby="activations-heading" class="admin-table-wrap">
+          <div id="activations-skeleton" class="admin-skeleton-list" aria-hidden="true" hidden>
+            <div class="admin-skeleton-row"><span class="admin-skel-line is-md"></span><span class="admin-skel-line is-xs"></span><span class="admin-skel-line is-lg"></span></div>
+            <div class="admin-skeleton-row"><span class="admin-skel-line is-md"></span><span class="admin-skel-line is-xs"></span><span class="admin-skel-line is-lg"></span></div>
+            <div class="admin-skeleton-row"><span class="admin-skel-line is-md"></span><span class="admin-skel-line is-xs"></span><span class="admin-skel-line is-lg"></span></div>
+          </div>
           <table id="activations-table" class="admin-table">
             <thead>
               <tr>
@@ -337,6 +365,7 @@
           <div id="empty-state" class="admin-empty-box" hidden>
             <p id="empty-state-title" class="admin-empty-title">No activations yet</p>
             <p id="empty-state-sub" class="admin-empty-sub">Click &quot;+ New Activation&quot; above to create your first activation link.</p>
+            <button id="empty-state-action-btn" type="button" class="lpa-action-btn admin-empty-cta" hidden>Reset filters</button>
           </div>
         </div>
       </div>
@@ -346,7 +375,7 @@
         <div class="admin-toolbar">
           <div class="admin-toolbar-left">
             <h2 id="history-heading" class="admin-toolbar-heading">Generated eSIM History</h2>
-            <span id="history-refresh-status" class="admin-refresh-pill" data-refresh-pill>Auto-refresh: 5s</span>
+            <button id="history-refresh-status" type="button" class="admin-refresh-pill" data-refresh-btn aria-label="Sync generated history now">Auto-refresh: 5s</button>
           </div>
           <div class="admin-toolbar-right">
             <search class="admin-search-box admin-inline-field">
@@ -364,7 +393,33 @@
           </div>
         </div>
 
+        <div class="admin-history-subbar">
+          <div class="admin-history-filter-group" role="group" aria-label="Filter history by activation state">
+            <button type="button" class="admin-filter-chip" data-history-filter="all" aria-pressed="true">
+              <span>All</span>
+              <span id="history-chip-all" class="admin-chip-count" data-no-translate>0</span>
+            </button>
+            <button type="button" class="admin-filter-chip" data-history-filter="pending" aria-pressed="false">
+              <span>Pending</span>
+              <span id="history-chip-pending" class="admin-chip-count" data-no-translate>0</span>
+            </button>
+            <button type="button" class="admin-filter-chip" data-history-filter="activated" aria-pressed="false">
+              <span>Activated</span>
+              <span id="history-chip-activated" class="admin-chip-count" data-no-translate>0</span>
+            </button>
+          </div>
+          <div id="history-filter-bar" class="admin-filter-bar is-inline" hidden>
+            <span id="history-filter-summary" class="admin-filter-summary"></span>
+            <button id="history-reset-filters-btn" type="button" class="admin-filter-reset-btn">Reset filters</button>
+          </div>
+        </div>
+
         <div tabindex="0" role="region" aria-labelledby="history-heading" class="admin-table-wrap">
+          <div id="history-skeleton" class="admin-skeleton-list" aria-hidden="true" hidden>
+            <div class="admin-skeleton-row"><span class="admin-skel-line is-sm"></span><span class="admin-skel-line is-md"></span><span class="admin-skel-line is-lg"></span></div>
+            <div class="admin-skeleton-row"><span class="admin-skel-line is-sm"></span><span class="admin-skel-line is-md"></span><span class="admin-skel-line is-lg"></span></div>
+            <div class="admin-skeleton-row"><span class="admin-skel-line is-sm"></span><span class="admin-skel-line is-md"></span><span class="admin-skel-line is-lg"></span></div>
+          </div>
           <table id="history-table" class="admin-table is-history">
             <thead>
               <tr>
@@ -379,6 +434,7 @@
           <div id="history-empty-state" class="admin-empty-box" hidden>
             <p id="history-empty-title" class="admin-empty-title">No generated eSIMs yet</p>
             <p id="history-empty-sub" class="admin-empty-sub">Links generated in the Quick eSIM Link tab are automatically saved here with date and time.</p>
+            <button id="history-empty-action-btn" type="button" class="lpa-action-btn admin-empty-cta" hidden>Reset filters</button>
           </div>
         </div>
       </div>
@@ -389,7 +445,7 @@
           <div class="admin-toolbar-left">
             <h2 id="status-heading" class="admin-toolbar-heading">Backend &amp; Storage Status</h2>
             <span id="status-overall-pill" class="status-pill is-neutral">Checking…</span>
-            <span id="status-refresh-pill" class="admin-refresh-pill" data-refresh-pill>Auto-refresh: 5s</span>
+            <button id="status-refresh-pill" type="button" class="admin-refresh-pill" data-refresh-btn aria-label="Refresh system status now">Auto-refresh: 5s</button>
           </div>
           <div class="admin-toolbar-right">
             <span id="status-checked-at" class="status-checked-text" role="status" aria-live="polite">Last checked: —</span>
@@ -463,7 +519,7 @@
 
       <div class="admin-inline-field">
         <label for="phone-input">Phone Number</label>
-        <input id="phone-input" type="tel" class="lpa-input" autocomplete="tel" placeholder="(718) 555-1234" maxlength="32">
+        <input id="phone-input" type="tel" class="lpa-input" autocomplete="tel" placeholder="(718) 555-1234" maxlength="32" autofocus>
       </div>
 
       <div class="admin-inline-field is-top">
@@ -548,7 +604,7 @@
     <form id="change-password-form" novalidate>
       <div class="lpa-input-group">
         <label for="current-password">Current Password</label>
-        <input id="current-password" type="password" class="lpa-input" autocomplete="current-password" required>
+        <input id="current-password" type="password" class="lpa-input" autocomplete="current-password" autofocus required>
       </div>
       <div class="lpa-input-group">
         <label for="new-password">New Password</label>
@@ -561,7 +617,7 @@
       <div id="change-pw-error" class="lpa-alert is-error" role="alert" hidden></div>
       <div class="sheet-actions admin-dialog-actions">
         <button type="button" id="skip-pw-btn" class="lpa-secondary-btn admin-dialog-btn-flush" hidden>Skip for now</button>
-        <button type="submit" class="lpa-primary-btn">Update Password</button>
+        <button type="submit" id="change-pw-submit-btn" class="lpa-primary-btn">Update Password</button>
       </div>
     </form>
   </dialog>
@@ -575,7 +631,7 @@
     <form id="reset-password-form" novalidate>
       <div class="lpa-input-group">
         <label for="reset-token-input">Admin Reset Token</label>
-        <input id="reset-token-input" type="password" class="lpa-input" autocomplete="off" required>
+        <input id="reset-token-input" type="password" class="lpa-input" autocomplete="off" autofocus required>
       </div>
       <div class="lpa-input-group">
         <label for="reset-new-password">New Password</label>
@@ -589,7 +645,7 @@
       <div id="reset-pw-success" class="lpa-alert is-ok" role="status" hidden></div>
       <div class="sheet-actions admin-dialog-actions">
         <button type="button" id="reset-cancel-btn" class="lpa-secondary-btn admin-dialog-btn-flush">Cancel</button>
-        <button type="submit" class="lpa-primary-btn">Reset Password</button>
+        <button type="submit" id="reset-pw-submit-btn" class="lpa-primary-btn">Reset Password</button>
       </div>
     </form>
   </dialog>
@@ -600,10 +656,10 @@
       <h2 id="delete-title">Delete Activation?</h2>
       <button type="button" id="delete-close" class="sheet-close" aria-label="Close">×</button>
     </div>
-    <p class="admin-dialog-copy">This action cannot be undone. The customer link will stop working.</p>
+    <p id="delete-copy" class="admin-dialog-copy">This action cannot be undone. The customer link will stop working.</p>
     <div id="delete-error" class="lpa-alert is-error" role="alert" hidden></div>
     <div class="sheet-actions">
-      <button type="button" id="delete-cancel-btn" class="lpa-secondary-btn admin-dialog-btn-flush">Cancel</button>
+      <button type="button" id="delete-cancel-btn" class="lpa-secondary-btn admin-dialog-btn-flush" autofocus>Cancel</button>
       <button type="button" id="delete-confirm-btn" class="lpa-primary-btn is-danger">Delete</button>
     </div>
   </dialog>
@@ -617,7 +673,7 @@
     <p class="admin-dialog-copy">This will permanently remove all saved eSIM history entries.</p>
     <div id="clear-history-error" class="lpa-alert is-error" role="alert" hidden></div>
     <div class="sheet-actions">
-      <button type="button" id="cancel-clear-history" class="lpa-secondary-btn admin-dialog-btn-flush">Cancel</button>
+      <button type="button" id="cancel-clear-history" class="lpa-secondary-btn admin-dialog-btn-flush" autofocus>Cancel</button>
       <button type="button" id="confirm-clear-history" class="lpa-primary-btn is-danger">Clear All</button>
     </div>
   </dialog>

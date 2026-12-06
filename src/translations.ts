@@ -772,7 +772,32 @@ export const zh: Record<string, string> = {
   'Activation progress': '激活进度',
   'Clear All History?': '确定要清空全部历史吗？',
   'This will permanently remove all saved eSIM history entries.': '清空后将永久删除所有已保存的 eSIM 历史记录。',
-  'Clear All': '全部清空'
+  'Clear All': '全部清空',
+  'EZRefill Console': 'EZRefill 管理台',
+  'Dismiss notification': '关闭提示',
+  'Paste LPA from Clipboard': '粘贴剪贴板中的 LPA',
+  'Reset filters': '清除筛选',
+  'Sync activations now': '立即刷新激活列表',
+  'Sync generated history now': '立即刷新历史记录',
+  'Refresh system status now': '立即刷新系统状态',
+  'Filter history by activation state': '按激活状态筛选历史',
+  'All': '全部',
+  'Pending': '未激活',
+  'Failed': '失败',
+  'Delete History Entry?': '确定删除这条历史吗？',
+  'This action cannot be undone. This eSIM entry will be permanently removed from history.':
+    '删除后无法恢复，这条 eSIM 历史记录将被永久移除。',
+  'Failed to delete history entry.': '删除历史记录失败。',
+  'Network error while deleting history entry.': '删除历史记录时网络出错。',
+  'Signing in…': '正在登录…',
+  'Updating…': '正在更新…',
+  'Resetting…': '正在重置…',
+  'Deleting…': '正在删除…',
+  'Clipboard is empty.': '剪贴板里没有内容。',
+  'Clipboard access was blocked. Paste directly into the SM-DP+ box.': '无法读取剪贴板，请直接粘贴到 SM-DP+ 输入框。',
+  'No valid LPA code found in clipboard.': '剪贴板里没有找到有效的 LPA 激活码。',
+  'Pasted LPA from clipboard.': '已从剪贴板粘贴 LPA 码。',
+  'Pasted SM-DP+ from clipboard.': '已从剪贴板粘贴 SM-DP+ 地址。'
 };
 
 export function translate(value: string): string {
@@ -806,6 +831,7 @@ export function translate(value: string): string {
     .replace(/^(\d+) \/ (\d+) entries stored$/, '已存 $1 / $2 条记录')
     .replace(/^Redis connection error \(([^)]+)\)$/, 'Redis 连接出错（$1）')
     .replace(/^Auto-refresh: (\d+)s$/, '每 $1 秒自动刷新')
+    .replace(/^Showing (\d+) of (\d+)$/, '显示 $1 / 共 $2 条')
     .replace(/^Created ([A-Za-z0-9_-]+) \(link copied\)\.$/, '已生成 $1（链接已复制）')
     .replace(/^Standby link ready \(([^)]+)\)$/, '待激活链接已生成（$1）')
     .replace(/^Status for ([A-Za-z0-9_-]+)$/, '激活 $1 的状态')
